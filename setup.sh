@@ -1,28 +1,37 @@
 #!/bin/bash
 # Build everything once, from an interactive Yen node, at the top of this repository:
+#   export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
 #   bash setup.sh
-# 1. clones the hackathon repository (data and scoring scripts) into $PROJECT
-# 2. builds Kev's Python environment in $PROJECT/kev (about 8 GB)
-# 3. downloads the two models into $HF_HUB_CACHE on scratch (about 17 GB)
-# 4. builds the training, validation and test files in $PROJECT/data from Jev's labels
+# 1. builds Kev's Python environment in $PROJECT/kev (about 8 GB)
+# 2. downloads the two models into $HF_HUB_CACHE on scratch (about 17 GB)
+# 3. checks for the training, validation and test files in $PROJECT/data
 # Safe to rerun: each step skips what is already there. When scratch is cleaned, rerun it to download the models again.
 set -euo pipefail
 cd "$(dirname "$0")"
 source env.sh
-HACK_COMMIT=db9a3ba                      # the hackathon commit this was tested with
+KEV_COMMIT=53cb0b5                       # the Kev commit this was tested with
 MODELS=(jaredpalmer/kev-4b@v1.0 Qwen/Qwen3.5-4B-Base@main)
+UV=$KEV_HOME/bin/uv
 
-echo "== 1. hackathon repository, in $HACK"
-[ -d "$HACK/.git" ] || git clone -q https://github.com/gsbdarc/marlowe-hackathon.git "$HACK"
-git -C "$HACK" checkout -q "$HACK_COMMIT"
+echo "== 1. Kev, in $KEV_HOME"
+if [ ! -x "$UV" ]; then                  # uv is not installed on the Yens; install it into KEV_HOME
+  python3 -m pip install -q --target "$KEV_HOME/uv-pkg" "uv==0.13.1"
+  mkdir -p "$KEV_HOME/bin" && ln -sf "$KEV_HOME/uv-pkg/bin/uv" "$UV"
+fi
+[ -d "$KEV_HOME/kev/.git" ] || git clone -q https://github.com/jaredpalmer/kev.git "$KEV_HOME/kev"
+(
+  cd "$KEV_HOME/kev" && git checkout -q "$KEV_COMMIT"
+  # uv sync also finishes an environment a dropped session left half built, and is quick when it is complete
+  "$UV" sync --extra serve
+  # Qwen3.5's Gated DeltaNet kernels need Triton 3.7.1 on Hopper GPUs (H100, H200); uv sync puts back 3.4, so pin after it
+  "$UV" pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
+  # the short convolution's CUDA kernel, built for torch 2.8 / CUDA 12 / Python 3.13; --no-deps keeps Triton at 3.7.1
+  "$UV" pip install --python .venv/bin/python -q --no-deps \
+    "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0%2Bcu12torch2.8cxx11abiTRUE-cp313-cp313-linux_x86_64.whl"
+)
+"$PY" -c "import torch, triton, kev; print('torch', torch.__version__, 'triton', triton.__version__)"
 
-echo "== 2. Kev, in $KEV_HOME"
-# Always run: uv sync finishes an environment a dropped session left half built, and is quick when it is complete.
-# It ends by checking the models, which step 3 downloads, so a missing model is not an error here.
-KEV_BUILD=1 bash "$HACK/scripts/setup_kev.sh" 2>&1 | grep -v "^model missing" || true
-"$PY" -c "import torch, kev" || { echo "Kev's environment did not build" >&2; exit 1; }
-
-echo "== 3. models, in $HF_HUB_CACHE"
+echo "== 2. models, in $HF_HUB_CACHE"
 for m in "${MODELS[@]}"; do
   if HF_HUB_OFFLINE=1 "$KEV_HOME/kev/.venv/bin/hf" download "${m%@*}" --revision "${m#*@}" > /dev/null 2>&1; then
     echo "already there: $m"
@@ -31,11 +40,11 @@ for m in "${MODELS[@]}"; do
     echo "downloaded: $m"
   fi
 done
-bash "$HACK/scripts/setup_kev.sh"        # checks Kev and the models
 
-echo "== 4. data, in $CLASS_DATA"
-if [ -e "$CLASS_DATA/train.jsonl" ]; then echo "already there: $CLASS_DATA/train.jsonl"
-elif [ -r "$DATA/item502_v1.parquet" ]; then (cd "$HACK/scripts" && $PY make_kev_data.py --out "$CLASS_DATA")
-else echo "no Jev labels at $DATA: put your own train.jsonl, valid.jsonl and test1000.jsonl in $CLASS_DATA"
-fi
+echo "== 3. data, in $CLASS_DATA"
+# With DATA set to a folder holding Jev's item502_v1.parquet, build the files from it; otherwise bring your own.
+if [ ! -e "$CLASS_DATA/train.jsonl" ] && [ -n "${DATA:-}" ]; then $PY scripts/make_kev_data.py --out "$CLASS_DATA"; fi
+for f in train.jsonl valid.jsonl test1000.jsonl; do
+  if [ -e "$CLASS_DATA/$f" ]; then echo "found: $CLASS_DATA/$f"; else echo "missing: $CLASS_DATA/$f (add your own)"; fi
+done
 echo "== setup done"

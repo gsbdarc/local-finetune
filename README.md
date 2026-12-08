@@ -6,28 +6,29 @@ cluster. The model, data and training stay on Stanford systems.
 Write-up: [Fine-Tuning a Local Model on One Yen H200](https://rcpedia.stanford.edu/blog/2026/12/08/fine-tuning-a-local-model-on-one-yen-h200/)
 on RCpedia.
 
-This extends the one-GPU job from the [Marlowe GPU hackathon](https://gsbdarc.github.io/marlowe-hackathon/), which
-trained for 100 steps (about 3% of an epoch), to three full epochs.
+The example task is labeling SEC 8-K Item 5.02 filings: what happens to the CEO, why, and whether the change was
+announced in advance. The model is [Kev-4B](https://huggingface.co/jaredpalmer/kev-4b), trained on labels from
+[Jev](https://docs.typesafe.ai/concepts/system-one).
 
 ## What is here
 
 | Path | What |
 |---|---|
 | `env.sh` | every path and cache: the environment and data in project space, models, caches and runs on scratch |
-| `setup.sh` | run once: builds Kev's Python environment, downloads the models, builds the data |
+| `setup.sh` | run once: builds Kev's Python environment, downloads the models, checks the data |
 | `slurm/00_merge.slurm` | once: Kev-4B's adapter folded into full weights, for a full fine-tune to start from |
-| `slurm/01_train.slurm` | the full fine-tune on one H200: 3 epochs, or `STEPS=100` for the hackathon's length |
-| `slurm/02_score.slurm` | serve a model, answer the test or validation filings, score against Jev |
+| `slurm/01_train.slurm` | the full fine-tune on one H200: 3 epochs, or `STEPS=100` for a short test run |
+| `slurm/02_score.slurm` | serve a model, answer the test or validation filings, score the answers |
+| `scripts/` | `make_kev_data.py` builds the data files from Jev's labels, `label.py` and `score.py` score a model, `step_times.py` reports seconds per step |
 
 ## Run it
 
-From an interactive Yen node, in your project directory:
+From an interactive Yen node:
 
 ```bash
+export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
 git clone https://github.com/gsbdarc/local-finetune.git
 cd local-finetune
-export PROJECT=$PWD
-source env.sh
 bash setup.sh
 sbatch slurm/00_merge.slurm
 sbatch slurm/01_train.slurm
@@ -39,12 +40,11 @@ only what is missing. Copy any checkpoint you want to keep from `$RUNS` to your 
 The `gpu` partition stops a job after one day. The training job writes a resume point every hour, so if it hits the
 limit, submit the same command again and it continues.
 
-One GPU only: the Yen GPUs have no NVLink, so a second GPU on PCIe does not speed up a full fine-tune.
+One GPU only: `yen-gpu4` has no NVLink between its two H200s, and copying gradients over PCIe at every step would be
+too slow.
 
 ## Data
 
-No data is in this repository. The hackathon's labeled filings are on the Yens in DARC's project space, and
-`setup.sh` builds them only where they are readable. To train on your own task, put `train.jsonl`, `valid.jsonl` and
-`test1000.jsonl` in `$PROJECT/data` in Kev's record format, described on the hackathon's
-[task page](https://gsbdarc.github.io/marlowe-hackathon/task/). Check your data license before training a model on
+No data is in this repository. Put `train.jsonl`, `valid.jsonl` and `test1000.jsonl` in `$PROJECT/data`, one example
+per line in Kev's record format (the write-up shows a record). Check your data license before training a model on
 licensed data.

@@ -11,9 +11,9 @@
 # Full fine-tune of Kev-4B on one H200: every weight trains (bf16 on the GPU, fp32 master weights in host memory).
 #   sbatch slurm/01_train.slurm                      # 3 epochs        -> $RUNS/epochs3
 #   EPOCHS=2 sbatch slurm/01_train.slurm             # 2 epochs        -> $RUNS/epochs2
-#   STEPS=100 sbatch slurm/01_train.slurm            # the hackathon's 100 steps, about 3% of an epoch -> $RUNS/steps100
+#   STEPS=100 sbatch slurm/01_train.slurm            # a 100-step test run, about 3% of an epoch -> $RUNS/steps100
 # One GPU only: the Yen GPUs have no NVLink, so a second GPU on PCIe does not speed this up.
-# Host memory peaks around 65 GB; the gpu partition allows 4,000 MB per CPU, hence 24 CPUs for 92 GB.
+# Host memory peaks around 65 GB; the gpu partition allows 4 GB per CPU, hence 24 CPUs for 92 GB.
 # The gpu partition stops a job after 1 day. A resume point is written every hour: submit the same command again
 # and the run continues. Each optimizer step trains on 16 filings (1 per micro-batch x 16 accumulated).
 set -euo pipefail

@@ -27,5 +27,5 @@ for i in $(seq 1 120); do                        # wait up to 10 minutes for the
   kill -0 $SERVER 2>/dev/null || { echo "server stopped; see logs/server-$SLURM_JOB_ID.log" >&2; exit 1; }
   sleep 5
 done
-$PY "$HACK/scripts/label.py" --url "http://127.0.0.1:$PORT" --data "$CLASS_DATA/$SPLIT.jsonl" --out "$OUT"
-$PY "$HACK/scripts/score.py" "$OUT" --sample "$CLASS_DATA/$SPLIT.parquet"
+$PY scripts/label.py --url "http://127.0.0.1:$PORT" --data "$CLASS_DATA/$SPLIT.jsonl" --out "$OUT"
+$PY scripts/score.py "$OUT" --sample "$CLASS_DATA/$SPLIT.parquet"
