@@ -38,8 +38,8 @@ sbatch slurm/01_train.slurm
 Scratch (`/scratch/users/$USER`) is cleaned regularly. When the models are gone, run `setup.sh` again: it downloads
 only what is missing. Copy any checkpoint you want to keep from `$RUNS` to your project directory.
 
-The `gpu` partition stops a job after one day. The training job writes a resume point every hour, so if it hits the
-limit, submit the same command again and it continues.
+The `gpu` partition stops a job after one day. The training job writes a resume point at the end of each epoch, so if it
+hits the limit, submit the same command again and it continues from there.
 
 One GPU only: `yen-gpu4` has no NVLink between its two H200s, and copying gradients over PCIe at every step would be
 too slow.

@@ -14,12 +14,15 @@
 #   STEPS=100 sbatch slurm/01_train.slurm            # a 100-step test run, about 3% of an epoch -> $RUNS/steps100
 # One GPU only: the Yen GPUs have no NVLink, so a second GPU on PCIe does not speed this up.
 # Host memory peaks around 65 GB; the gpu partition allows 4 GB per CPU, hence 24 CPUs for 92 GB.
-# The gpu partition stops a job after 1 day. A resume point is written every hour: submit the same command again
-# and the run continues. Each optimizer step trains on 16 filings (1 per micro-batch x 16 accumulated).
+# The gpu partition stops a job after 1 day. A resume point is written at the end of each epoch: submit the same
+# command again and the run continues from there. Each optimizer step trains on 16 filings (1 per micro-batch x 16 accumulated).
 set -euo pipefail
 source env.sh
 EPOCHS=${EPOCHS:-3}
 STEPS=${STEPS:-0}                                # 0: no step limit, train every epoch
+# Optimizer steps in one epoch: 3,297 for this data (16 filings per step). For your own data, the log's
+# "snapshots after optimizer steps" line gives the total; divide it by EPOCHS.
+STEPS_PER_EPOCH=${STEPS_PER_EPOCH:-3297}
 if [ "$STEPS" -gt 0 ]; then RUN=${RUN:-steps$STEPS}; else RUN=${RUN:-epochs$EPOCHS}; fi
 # With no step limit, keep a checkpoint at the end of every epoch but the last (1/3,2/3 for 3 epochs)
 if [ "$STEPS" -gt 0 ]; then FRACTIONS=none
@@ -33,5 +36,5 @@ $PY -m kev.train --data "$CLASS_DATA/train.jsonl" --base Qwen/Qwen3.5-4B-Base \
   --init_from "$SCRATCH/kev-4b-full/checkpoint" --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 \
   --device cuda --lr 2e-5 --batch 1 --accum 16 --max_state 2048 --seed 0 \
   --epochs "$EPOCHS" --max_steps "$STEPS" --out "$RUNS/$RUN" \
-  --resume 1 --save_every_minutes 60 --snapshot_fractions "$FRACTIONS"
+  --resume 1 --save_every_steps "$STEPS_PER_EPOCH" --snapshot_fractions "$FRACTIONS"
 echo "job end: $(date '+%F %T') after $((SECONDS / 60)) min"
