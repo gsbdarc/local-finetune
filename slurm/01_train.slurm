@@ -12,6 +12,7 @@
 #   sbatch slurm/01_train.slurm                      # 3 epochs        -> $RUNS/epochs3
 #   EPOCHS=2 sbatch slurm/01_train.slurm             # 2 epochs        -> $RUNS/epochs2
 #   STEPS=100 sbatch slurm/01_train.slurm            # a 100-step test run, about 3% of an epoch -> $RUNS/steps100
+#   WANDB=1 sbatch slurm/01_train.slurm              # also chart the loss and GPU use in Weights & Biases
 # One GPU only: the Yen GPUs have no NVLink, so a second GPU on PCIe does not speed this up.
 # Host memory peaks around 65 GB; the gpu partition allows 4 GB per CPU, hence 24 CPUs for 92 GB.
 # The gpu partition stops a job after 1 day. A resume point is written at the end of each epoch: submit the same
@@ -31,6 +32,7 @@ mkdir -p logs
 echo "job start: $(date '+%F %T') on $(hostname): $(nvidia-smi --query-gpu=name --format=csv,noheader | paste -sd,)"
 nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,memory.used,memory.total --format=csv -l 15 \
   > "logs/gpu-$SLURM_JOB_ID.csv" &
+if [ "${WANDB:-0}" = 1 ]; then WANDB_MODE=online $PY scripts/wandb_watch.py --log "logs/train-$SLURM_JOB_ID.out" --name "$RUN" & fi
 cd "$KEV_HOME/kev"
 $PY -m kev.train --data "$CLASS_DATA/train.jsonl" --base Qwen/Qwen3.5-4B-Base \
   --init_from "$SCRATCH/kev-4b-full/checkpoint" --full_ft 1 --weights_dtype bf16 --dtype bf16 --checkpointing 1 \

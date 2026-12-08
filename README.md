@@ -19,7 +19,7 @@ announced in advance. The model is [Kev-4B](https://huggingface.co/jaredpalmer/k
 | `slurm/00_merge.slurm` | once: Kev-4B's adapter folded into full weights, for a full fine-tune to start from |
 | `slurm/01_train.slurm` | the full fine-tune on one H200: 3 epochs, or `STEPS=100` for a short test run |
 | `slurm/02_score.slurm` | serve a model, answer the test or validation filings, score the answers |
-| `scripts/` | `make_kev_data.py` builds the data files from Jev's labels, `label.py` and `score.py` score a model, `step_times.py` reports seconds per step |
+| `scripts/` | `make_kev_data.py` builds the data files from Jev's labels, `label.py` and `score.py` score a model, `step_times.py` reports seconds per step, `wandb_watch.py` sends the loss to Weights & Biases |
 
 ## Run it
 
