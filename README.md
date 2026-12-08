@@ -26,9 +26,10 @@ announced in advance. The model is [Kev-4B](https://huggingface.co/jaredpalmer/k
 From an interactive Yen node:
 
 ```bash
-export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
+cd /zfs/projects/students/<your-project-dir>
 git clone https://github.com/gsbdarc/local-finetune.git
 cd local-finetune
+export PROJECT=$PWD
 bash setup.sh
 sbatch slurm/00_merge.slurm
 sbatch slurm/01_train.slurm

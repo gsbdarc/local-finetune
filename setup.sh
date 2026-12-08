@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build everything once, from an interactive Yen node, at the top of this repository:
-#   export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
+#   export PROJECT=$PWD    (from the top of your clone, in your project directory)
 #   bash setup.sh
 # 1. builds Kev's Python environment in $PROJECT/kev (about 8 GB)
 # 2. downloads the two models into $HF_HUB_CACHE on scratch (about 17 GB)
