@@ -25,9 +25,6 @@ fi
   "$UV" sync --extra serve
   # Qwen3.5's Gated DeltaNet kernels need Triton 3.7.1 on Hopper GPUs (H100, H200); uv sync puts back 3.4, so pin after it
   "$UV" pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
-  # the short convolution's CUDA kernel, built for torch 2.8 / CUDA 12 / Python 3.13; --no-deps keeps Triton at 3.7.1
-  "$UV" pip install --python .venv/bin/python -q --no-deps \
-    "https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.7.0/causal_conv1d-1.7.0%2Bcu12torch2.8cxx11abiTRUE-cp313-cp313-linux_x86_64.whl"
 )
 "$PY" -c "import torch, triton, kev; print('torch', torch.__version__, 'triton', triton.__version__)"
 
