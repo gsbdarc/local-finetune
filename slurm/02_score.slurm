@@ -10,9 +10,9 @@
 
 # Serve a model on one GPU, answer the validation or test filings with it, and score the answers against Jev's.
 #   sbatch slurm/02_score.slurm jaredpalmer/kev-4b@v1.0 released                          # Kev-4B as released
-#   sbatch slurm/02_score.slurm $RUNS/epochs3/checkpoint epochs3                           # the final checkpoint
+#   sbatch slurm/02_score.slurm $RUNS/epochs3 epochs3                                      # the final checkpoint
 #   sbatch slurm/02_score.slurm $RUNS/epochs3-snapshots/step-0003298/checkpoint epoch1     # the end of epoch 1
-#   sbatch slurm/02_score.slurm $RUNS/epochs3/checkpoint epochs3 valid                     # on the 2,000 validation filings
+#   sbatch slurm/02_score.slurm $RUNS/epochs3 epochs3 valid                                # on the 2,000 validation filings
 # Arguments: the model (a Hugging Face id or a checkpoint folder, the one holding head.pt), a name for the results, and test1000 (default) or valid.
 # Answers go to $RESULTS/<name>-<split>.jsonl and scores next to them.
 set -euo pipefail
