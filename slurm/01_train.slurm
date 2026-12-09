@@ -12,7 +12,7 @@
 #   sbatch slurm/01_train.slurm
 #   WANDB=1 sbatch slurm/01_train.slurm    # also chart the loss and GPU use in Weights & Biases
 # If the job hits the 1-day limit, submit it again: it continues from the last epoch's resume point.
-# --save_every_steps is one epoch: 52,757 filings / 16 per step = 3,297 steps.
+# --save_every_steps is one epoch: 9,894 steps / 3 epochs = 3,298 steps (from the log's "snapshots after optimizer steps" line).
 set -euo pipefail
 source env.sh
 mkdir -p logs
@@ -29,5 +29,5 @@ $PY -m kev.train \
   --lr 2e-5 --batch 1 --accum 16 --max_state 2048 \
   --epochs 3 \
   --out $RUNS/epochs3 \
-  --resume 1 --save_every_steps 3297 \
+  --resume 1 --save_every_steps 3298 \
   --snapshot_fractions 0.333333,0.666667
