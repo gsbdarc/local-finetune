@@ -25,7 +25,6 @@ fi
   # Qwen3.5's Gated DeltaNet kernels need Triton 3.7.1 on Hopper GPUs (H100, H200); uv sync puts back 3.4, so pin after it
   "$UV" pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
 )
-"$PY" -c "import torch, triton, kev; print('torch', torch.__version__, 'triton', triton.__version__)"
 
 echo "== 2. models, in $HF_HUB_CACHE"
 for m in "${MODELS[@]}"; do
