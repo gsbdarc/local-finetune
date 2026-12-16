@@ -15,7 +15,7 @@ announced in advance. The model is [Kev-4B](https://huggingface.co/jaredpalmer/k
 | Path | What |
 |---|---|
 | `env.sh` | every path and cache: the environment and data in project space, models, caches and runs on scratch |
-| `setup.sh` | run once: builds Kev's Python environment, downloads the models, checks the data |
+| `setup.sh` | run once: builds Kev's Python environment and downloads the models |
 | `slurm/00_merge.slurm` | once: Kev-4B's adapter folded into full weights, for a full fine-tune to start from |
 | `slurm/01_train.slurm` | the full fine-tune on one H200, 3 epochs |
 | `slurm/02_score.slurm` | serve a model, answer the test or validation filings, score the answers |

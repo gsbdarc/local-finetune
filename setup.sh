@@ -4,7 +4,6 @@
 #   bash setup.sh
 # 1. builds Kev's Python environment in $PROJECT/kev (about 8 GB)
 # 2. downloads the two models into $HF_HUB_CACHE on scratch (about 17 GB)
-# 3. checks for the training, validation and test files in $PROJECT/data
 # Safe to rerun: each step skips what is already there. When scratch is cleaned, rerun it to download the models again.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -38,10 +37,4 @@ for m in "${MODELS[@]}"; do
   fi
 done
 
-echo "== 3. data, in $CLASS_DATA"
-# With DATA set to a folder holding Jev's item502_v1.parquet, build the files from it; otherwise bring your own.
-if [ ! -e "$CLASS_DATA/train.jsonl" ] && [ -n "${DATA:-}" ]; then $PY scripts/make_kev_data.py --out "$CLASS_DATA"; fi
-for f in train.jsonl valid.jsonl test1000.jsonl; do
-  if [ -e "$CLASS_DATA/$f" ]; then echo "found: $CLASS_DATA/$f"; else echo "missing: $CLASS_DATA/$f (add your own)"; fi
-done
 echo "== setup done"
