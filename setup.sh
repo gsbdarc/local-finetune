@@ -23,7 +23,7 @@ fi
   # uv sync also finishes an environment a dropped session left half built, and is quick when it is complete
   "$UV" sync --extra serve
   # Qwen3.5's Gated DeltaNet kernels need Triton 3.7.1 on Hopper GPUs (H100, H200); uv sync puts back 3.4, so pin after it
-  "$UV" pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb
+  "$UV" pip install --python .venv/bin/python -q flash-linear-attention==0.5.2 triton==3.7.1 wandb==0.31.3
 )
 
 echo "== 2. models, in $HF_HUB_CACHE"
