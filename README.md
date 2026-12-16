@@ -29,6 +29,7 @@ From an interactive Yen node:
 cd /yen/projects/students/<your-project-dir>
 git clone https://github.com/gsbdarc/local-finetune.git
 cd local-finetune
+mkdir -p logs        # Slurm writes job logs here, so it must exist before sbatch
 export PROJECT=$PWD
 bash setup.sh
 sbatch slurm/00_merge.slurm

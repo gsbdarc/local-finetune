@@ -19,7 +19,6 @@ set -euo pipefail
 source env.sh
 MODEL=$1 NAME=$2 SPLIT=${3:-test1000}
 OUT=$RESULTS/$NAME-$SPLIT.jsonl
-mkdir -p logs
 PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 (cd "$KEV_HOME/kev" && exec .venv/bin/python -m kev.serve --run "$MODEL" --port "$PORT") > "logs/server-$SLURM_JOB_ID.log" 2>&1 &
 SERVER=$!; trap 'kill $SERVER 2>/dev/null || true' EXIT
