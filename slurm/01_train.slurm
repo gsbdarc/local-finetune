@@ -5,7 +5,7 @@
 #SBATCH -C GPU_MODEL:H200
 #SBATCH -c 24
 #SBATCH --mem=92G
-#SBATCH -t 1-00:00:00
+#SBATCH -t 1-0
 #SBATCH -o logs/%x-%j.out
 
 # Full fine-tune of Kev-4B for 3 epochs on one H200, into $RUNS/epochs3.
