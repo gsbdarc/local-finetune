@@ -1,4 +1,4 @@
-#!/bin/bash -l
+#!/bin/bash
 #SBATCH -J merge-kev
 #SBATCH -p normal
 #SBATCH -c 8

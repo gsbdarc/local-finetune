@@ -1,4 +1,4 @@
-#!/bin/bash -l
+#!/bin/bash
 #SBATCH -J score
 #SBATCH -p gpu
 #SBATCH -G 1
