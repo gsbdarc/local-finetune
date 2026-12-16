@@ -26,7 +26,7 @@ announced in advance. The model is [Kev-4B](https://huggingface.co/jaredpalmer/k
 From an interactive Yen node:
 
 ```bash
-cd /zfs/projects/students/<your-project-dir>
+cd /yen/projects/students/<your-project-dir>
 git clone https://github.com/gsbdarc/local-finetune.git
 cd local-finetune
 export PROJECT=$PWD

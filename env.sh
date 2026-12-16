@@ -1,6 +1,6 @@
 # Paths and caches for local-finetune on the Yens. Source it, don't run it:  source env.sh
 # Set PROJECT to a folder in your project directory first, for example:
-#   export PROJECT=/zfs/projects/students/<your-project-dir>/local-finetune
+#   export PROJECT=/yen/projects/students/<your-project-dir>/local-finetune
 # Project space lasts and is backed up: Kev's Python environment, the training data, results.
 # Scratch is cleaned regularly: models, caches and training runs, all of which can be downloaded or made again.
 : "${PROJECT:?set PROJECT to a folder in your project directory first (see the top of env.sh)}"
